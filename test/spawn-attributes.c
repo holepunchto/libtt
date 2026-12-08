@@ -53,6 +53,9 @@ main() {
   assert(e == 0);
 
   e = tt_pty_get_attributes(&pty, &running);
+#if defined(_WIN32)
+  assert(e == UV_ENOTSUP);
+#else
   assert(e == 0);
 
   uv_run(loop, UV_RUN_DEFAULT);
@@ -69,6 +72,7 @@ main() {
   assert(exited.oflag == closed.oflag);
   assert(exited.cflag == closed.cflag);
   assert(exited.lflag == closed.lflag);
+#endif
 
   return 0;
 }
