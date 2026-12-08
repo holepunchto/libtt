@@ -2,109 +2,59 @@ cmake_minimum_required(VERSION 4.0)
 
 find_package(cmake-fetch REQUIRED PATHS node_modules/cmake-fetch)
 find_package(cmake-harden REQUIRED PATHS node_modules/cmake-harden)
+find_package(cmake-prelude REQUIRED PATHS node_modules/cmake-prelude)
+find_package(cmake-test REQUIRED PATHS node_modules/cmake-test)
 
-project(tt C)
+project(tt LANGUAGES C VERSION 0.0.0)
 
-fetch_package("github:libuv/libuv@1.51.0")
+fetch_package("github:libuv/libuv@1.53.0")
 
-add_library(tt OBJECT)
+add_library_targets(
+  tt
+  HEADERS
+    include/tt.h
+    include/tt/unix.h
+    include/tt/win.h
+  FEATURES
+    c_std_99
+  SOURCES
+    src/pty.c
+  LINK
+    STATIC
+      uv_a
+    SHARED
+      uv
+  DEPENDENCIES
+    libuv 1.53.0
+)
 
 harden(tt)
 
-set_target_properties(
-  tt
-  PROPERTIES
-  C_STANDARD 99
-  POSITION_INDEPENDENT_CODE ON
-)
-
-target_sources(
-  tt
+target_include_directories(
+  tt_headers
   INTERFACE
-    include/tt.h
-  PRIVATE
-    src/pty.c
+    $<TARGET_PROPERTY:uv,INTERFACE_INCLUDE_DIRECTORIES>
 )
-
-if(UNIX)
-  target_sources(
-    tt
-    PRIVATE
-      src/unix/pty.c
-  )
-endif()
 
 if(WIN32)
   target_sources(
     tt
     PRIVATE
+      src/win/console.h
       src/win/pty.c
   )
-endif()
-
-target_include_directories(
-  tt
-  PUBLIC
-    include
-    $<TARGET_PROPERTY:uv,INTERFACE_INCLUDE_DIRECTORIES>
-)
-
-add_library(tt_shared SHARED)
-
-set_target_properties(
-  tt_shared
-  PROPERTIES
-  OUTPUT_NAME tt
-  WINDOWS_EXPORT_ALL_SYMBOLS ON
-)
-
-target_link_libraries(
-  tt_shared
-  PUBLIC
+else()
+  target_sources(
     tt
-    uv
-)
+    PRIVATE
+      src/unix/pty.c
+  )
 
-if(UNIX)
   target_link_libraries(
-    tt_shared
-    PUBLIC
+    tt_headers
+    INTERFACE
       -lutil
   )
 endif()
 
-add_library(tt_static STATIC)
-
-set_target_properties(
-  tt_static
-  PROPERTIES
-  OUTPUT_NAME tt
-  PREFIX lib
-)
-
-target_link_libraries(
-  tt_static
-  PUBLIC
-    tt
-    uv_a
-)
-
-if(UNIX)
-  target_link_libraries(
-    tt_static
-    PUBLIC
-      -lutil
-  )
-endif()
-
-install(TARGETS tt_shared tt_static)
-
-install(FILES include/tt.h DESTINATION include)
-
-install(DIRECTORY include/tt DESTINATION include)
-
-if(PROJECT_IS_TOP_LEVEL)
-  enable_testing()
-
-  add_subdirectory(test)
-endif()
+add_test_subdirectory(test)
