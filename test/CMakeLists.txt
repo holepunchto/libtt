@@ -2,6 +2,7 @@ add_test_executables(
   kill.c
   resize.c
   spawn.c
+  spawn-attributes.c
   spawn-bad-file.c
   spawn-big-write.c
   spawn-exit-status.c

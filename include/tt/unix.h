@@ -19,6 +19,8 @@ struct tt_pty_s {
   int width;
   int height;
 
+  tt_term_attributes_t attributes;
+
   int active;
 
   tt_pty_alloc_cb on_alloc;

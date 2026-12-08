@@ -522,3 +522,14 @@ tt_pty_get_name(tt_pty_t *handle, char *name, size_t len) {
 
   return 0;
 }
+
+int
+tt_pty_get_attributes(tt_pty_t *handle, tt_term_attributes_t *attributes) {
+  // The mode lives inside the console session the pseudoconsole hosts. This
+  // side holds only pipe ends and an opaque HPCON, which GetConsoleMode()
+  // does not accept.
+  (void) handle;
+  (void) attributes;
+
+  return UV_ENOTSUP;
+}

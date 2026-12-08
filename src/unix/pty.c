@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <termios.h>
 #include <unistd.h>
 #include <uv.h>
 
@@ -24,7 +25,23 @@
 
 typedef enum {
   TT_PTY_READING = 1,
+  TT_PTY_EXITED = 2,
+  TT_PTY_ATTRIBUTES = 4,
 } tt_pty_flags;
+
+static void
+tt_pty__capture_attributes(tt_pty_t *handle) {
+  struct termios attr;
+
+  if (tcgetattr(handle->replica, &attr) < 0) return;
+
+  handle->attributes.iflag = (uint32_t) attr.c_iflag;
+  handle->attributes.oflag = (uint32_t) attr.c_oflag;
+  handle->attributes.cflag = (uint32_t) attr.c_cflag;
+  handle->attributes.lflag = (uint32_t) attr.c_lflag;
+
+  handle->flags |= TT_PTY_ATTRIBUTES;
+}
 
 static void
 tt_pty__on_close(uv_handle_t *uv_handle) {
@@ -43,6 +60,10 @@ tt_pty__on_close(uv_handle_t *uv_handle) {
 static void
 tt_pty__on_process_exit(uv_process_t *process, int64_t exit_status, int term_signal) {
   tt_pty_t *handle = (tt_pty_t *) process->data;
+
+  tt_pty__capture_attributes(handle);
+
+  handle->flags |= TT_PTY_EXITED;
 
   if (handle->on_exit) handle->on_exit(handle, exit_status, term_signal);
 
@@ -221,6 +242,28 @@ int
 tt_pty_get_name(tt_pty_t *handle, char *name, size_t len) {
   int res = ptsname_r(handle->primary, name, len);
   if (res < 0) return uv_translate_sys_error(errno);
+
+  return 0;
+}
+
+int
+tt_pty_get_attributes(tt_pty_t *handle, tt_term_attributes_t *attributes) {
+  if (handle->flags & TT_PTY_EXITED) {
+    if ((handle->flags & TT_PTY_ATTRIBUTES) == 0) return UV_EBADF;
+
+    *attributes = handle->attributes;
+
+    return 0;
+  }
+
+  struct termios attr;
+
+  if (tcgetattr(handle->replica, &attr) < 0) return uv_translate_sys_error(errno);
+
+  attributes->iflag = (uint32_t) attr.c_iflag;
+  attributes->oflag = (uint32_t) attr.c_oflag;
+  attributes->cflag = (uint32_t) attr.c_cflag;
+  attributes->lflag = (uint32_t) attr.c_lflag;
 
   return 0;
 }
