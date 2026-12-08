@@ -75,10 +75,12 @@ tt_pty_spawn(uv_loop_t *loop, tt_pty_t *handle, const tt_term_options_t *term, c
     goto err;
   };
 
+  char *default_args[] = {(char *) process->file, NULL};
+
   uv_process_options_t options = {
     .exit_cb = tt_pty__on_process_exit,
     .file = process->file,
-    .args = process->args,
+    .args = process->args ? process->args : default_args,
     .env = process->env,
     .cwd = process->cwd,
     .flags = UV_PROCESS_DETACHED,
