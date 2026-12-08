@@ -90,7 +90,7 @@ tt_pty_get_name(tt_pty_t *handle, char *name, size_t len);
 TT_EXPORT int
 tt_pty_get_size(tt_pty_t *handle, int *width, int *height);
 
-int
+TT_EXPORT int
 tt_pty_get_attributes(tt_pty_t *handle, tt_term_attributes_t *attributes);
 
 #ifdef __cplusplus
