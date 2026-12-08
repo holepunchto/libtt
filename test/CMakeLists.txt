@@ -7,6 +7,10 @@ list(APPEND tests
   spawn-exit-status
 )
 
+if(UNIX)
+  list(APPEND tests spawn-attributes)
+endif()
+
 foreach(test IN LISTS tests)
   add_executable(${test} ${test}.c)
 
