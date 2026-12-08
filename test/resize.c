@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <uv.h>
 
-#include "../include/tt.h"
+#include <tt.h>
 
 uv_loop_t *loop;
 

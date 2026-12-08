@@ -7,6 +7,20 @@ extern "C" {
 
 #include <uv.h>
 
+#if defined(_WIN32)
+#if defined(TT_BUILDING)
+#define TT_EXPORT __declspec(dllexport)
+#elif defined(TT_SHARED)
+#define TT_EXPORT __declspec(dllimport)
+#else
+#define TT_EXPORT
+#endif
+#elif defined(__GNUC__)
+#define TT_EXPORT __attribute__((visibility("default")))
+#else
+#define TT_EXPORT
+#endif
+
 typedef struct tt_pty_s tt_pty_t;
 typedef struct tt_pty_write_s tt_pty_write_t;
 
@@ -37,34 +51,34 @@ struct tt_process_options_s {
   const char *cwd;
 };
 
-int
+TT_EXPORT int
 tt_pty_spawn(uv_loop_t *loop, tt_pty_t *handle, const tt_term_options_t *term, const tt_process_options_t *process, tt_pty_exit_cb exit_cb);
 
-int
+TT_EXPORT int
 tt_pty_read_start(tt_pty_t *handle, tt_pty_alloc_cb alloc_cb, tt_pty_read_cb cb);
 
-int
+TT_EXPORT int
 tt_pty_read_stop(tt_pty_t *handle);
 
-int
+TT_EXPORT int
 tt_pty_write(tt_pty_write_t *req, tt_pty_t *handle, const uv_buf_t bufs[], unsigned int bufs_len, tt_pty_write_cb cb);
 
-int
+TT_EXPORT int
 tt_pty_resize(tt_pty_t *handle, int width, int height);
 
-void
+TT_EXPORT void
 tt_pty_close(tt_pty_t *handle, tt_pty_close_cb cb);
 
-int
+TT_EXPORT int
 tt_pty_kill(tt_pty_t *handle, int signum);
 
-uv_pid_t
+TT_EXPORT uv_pid_t
 tt_pty_get_pid(tt_pty_t *handle);
 
-int
+TT_EXPORT int
 tt_pty_get_name(tt_pty_t *handle, char *name, size_t len);
 
-int
+TT_EXPORT int
 tt_pty_get_size(tt_pty_t *handle, int *width, int *height);
 
 #ifdef __cplusplus
